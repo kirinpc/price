@@ -57,6 +57,7 @@ select{width:auto}
 .pc .pr{font:700 20px/1.2 "Space Grotesk",sans-serif;text-align:right;white-space:nowrap;color:var(--ink)}
 .pc .pr span{font:500 13px "Noto Sans KR",sans-serif;margin-left:1px}
 .pc .idn{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.tb{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:500 12px/1.5 "Noto Sans KR",sans-serif;vertical-align:middle}
 .cp{appearance:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:6px;font:500 12px "Noto Sans KR",sans-serif;padding:3px 8px;cursor:pointer;min-height:28px}
 .cpu{margin:0 16px;padding:10px 12px;background:var(--zone);border-radius:10px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .cpu em{font-style:normal;font-weight:500;font-size:13px;color:var(--mute);white-space:nowrap}
@@ -160,26 +161,27 @@ function drawTypes(){
     return '<button class="type" data-k="'+t.k+'" aria-pressed="'+(st.t===t.k)+'"><span class="ph">'+art(t.k)+'</span><b>'+t.name+'</b><small>'+n+'개 모델</small></button>'}).join('');
 }
 function draw(){
-  const T=TYPES.find(t=>t.k===st.t);const all=D.pcs.filter(p=>p.t===st.t);
-  const ps=all.map(p=>p.p);
-  $('tTitle').textContent=T.title;
-  $('tRange').textContent=won(Math.min(...ps))+' ~ '+won(Math.max(...ps))+'원';
-  $('tDesc').textContent=T.desc;
+  const T=TYPES.find(t=>t.k===st.t);
   const q=st.q.trim().toLowerCase().replace(/\s+/g,'');
+  const all=q?D.pcs:D.pcs.filter(p=>p.t===st.t);
   let L=all.filter(p=>(!q||(p.m+p.id+p.cpu+p.vga).toLowerCase().replace(/\s+/g,'').includes(q)));
+  const ps=(q?L:all).map(p=>p.p);
+  $('tTitle').textContent=q?'검색 결과':T.title;
+  $('tRange').textContent=ps.length?won(Math.min(...ps))+' ~ '+won(Math.max(...ps))+'원':'';
+  $('tDesc').textContent=q?'슬림형·타워형 전체에서 '+L.length+'개 모델을 찾았습니다.':T.desc;
   L.sort(st.s==='pa'?(a,b)=>a.p-b.p:st.s==='pd'?(a,b)=>b.p-a.p:(a,b)=>a.m.localeCompare(b.m));
   $('list').innerHTML=L.length?L.map(p=>{const gpu=p.vga!=='내장그래픽';
-    return '<article class="pc"><div class="hd"><div class="md">'+esc(p.m)+'</div><div class="pr">'+won(p.p)+'<span>원</span></div>'+
+    return '<article class="pc"><div class="hd"><div class="md">'+esc(p.m)+(q?'<span class="tb">'+esc(TYPES.find(t=>t.k===p.t).name)+'</span>':'')+'</div><div class="pr">'+won(p.p)+'<span>원</span></div>'+
     '<div class="idn">물품식별번호 <span class="num">'+esc(p.id)+'</span><button class="cp" data-id="'+esc(p.id)+'">복사</button></div></div>'+
     '<div class="cpu"><span>'+esc(p.cpu)+'</span></div>'+
     '<dl class="sp"><div><dt>메인보드</dt><dd>'+esc(p.mb)+'</dd></div><div><dt>메모리</dt><dd>'+esc(p.ram)+'</dd></div><div><dt>파워</dt><dd>'+esc(p.psu)+'</dd></div>'+
     '<div><dt>SSD</dt><dd>'+esc(p.ssd)+'</dd></div><div><dt>HDD</dt><dd>'+esc(p.hdd)+'</dd></div><div class="'+(gpu?'gpu':'')+'"><dt>그래픽</dt><dd>'+esc(p.vga)+'</dd></div></dl></article>'}).join('')
     :'<p class="empty">조건에 맞는 모델이 없습니다.</p>';
-  for(const b of document.querySelectorAll('.type'))b.setAttribute('aria-pressed',b.dataset.k===st.t);
+  for(const b of document.querySelectorAll('.type'))b.setAttribute('aria-pressed',!q&&b.dataset.k===st.t);
 }
 $('mons').innerHTML=D.mons.map(m=>'<article class="pc"><div class="hd"><div class="md">'+esc(m.m)+'</div><div class="pr">'+won(m.p)+'<span>원</span></div><div class="idn">물품식별번호 <span class="num">'+esc(m.id)+'</span><button class="cp" data-id="'+esc(m.id)+'">복사</button></div></div><dl class="sp"><div><dt>화면</dt><dd>'+esc(m.size)+'</dd></div><div class="w"><dt>해상도</dt><dd>'+esc(m.res)+'</dd></div><div style="grid-column:1/-1"><dt>입력단자</dt><dd>'+esc(m.port)+'</dd></div></dl></article>').join('');
 if(PHOTO.logo)$('logo').innerHTML='<img alt="KIRIN COMPUTER" src="'+PHOTO.logo+'">';
-$('types').addEventListener('click',e=>{const b=e.target.closest('.type');if(!b)return;st.t=b.dataset.k;try{history.replaceState(null,'','#'+st.t)}catch(_){}draw();$('tTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+$('types').addEventListener('click',e=>{const b=e.target.closest('.type');if(!b)return;st.t=b.dataset.k;st.q='';$('q').value='';try{history.replaceState(null,'','#'+st.t)}catch(_){}draw();$('tTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 $('q').addEventListener('input',e=>{st.q=e.target.value;draw()});
 $('sort').addEventListener('change',e=>{st.s=e.target.value;draw()});
 document.addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.id);b.textContent='복사됨'}catch(_){b.textContent='길게 눌러 복사'}setTimeout(()=>b.textContent='복사',1400)});
