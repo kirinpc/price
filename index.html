@@ -87,8 +87,8 @@ footer a{color:#fff}
 <header class="top">
   <div class="wrap">
     <div class="bar">
-      <a class="logo" href="https://kirin.co.kr/" id="logo" aria-label="KIRIN COMPUTER"><span class="word">KIRIN</span><span class="ko">기린컴퓨터</span></a>
-      <a class="site" href="https://kirin.co.kr/">kirin.co.kr ↗</a>
+      <a class="logo site-link" href="https://kirin.co.kr/" id="logo" aria-label="KIRIN COMPUTER"><span class="word">KIRIN</span><span class="ko">기린컴퓨터</span></a>
+      <a class="site site-link" data-hide="1" href="https://kirin.co.kr/">kirin.co.kr ↗</a>
     </div>
     <div class="hero">
       <h1>조달 데스크톱 규격·가격표</h1>
@@ -119,7 +119,7 @@ footer a{color:#fff}
     <b>(주)기린 · 기린컴퓨터</b>
     <span>대표번호 <a href="tel:16663630">1666-3630</a> · 제품 구매 문의 <a href="tel:0545561600">054-556-1600</a></span>
     <span>경북 문경시 산양면 산양공단1길 19-45</span>
-    <span><a href="https://kirin.co.kr/">kirin.co.kr</a></span>
+    <span class="site-link" data-hide="1"><a href="https://kirin.co.kr/">kirin.co.kr</a></span>
   </div>
 </footer>
 <script>
@@ -178,6 +178,9 @@ function draw(){
   for(const b of document.querySelectorAll('.type'))b.setAttribute('aria-pressed',!q&&b.dataset.k===st.t);
 }
 const monCard=(m,q)=>'<article class="pc"><div class="hd"><div class="md">'+esc(m.m)+(q?'<span class="tb">모니터</span>':'')+'</div><div class="pr">'+won(m.p)+'<span>원</span></div><div class="idn">물품식별번호 <span class="num">'+esc(m.id)+'</span><button class="cp" data-id="'+esc(m.id)+'">복사</button></div></div><dl class="sp"><div><dt>화면</dt><dd>'+esc(m.size)+'</dd></div><div class="w"><dt>해상도</dt><dd>'+esc(m.res)+'</dd></div><div style="grid-column:1/-1"><dt>입력단자</dt><dd>'+esc(m.port)+'</dd></div>'+(/DPO$/.test(m.m)?'<div style="grid-column:1/-1"><dt>기타</dt><dd>블루라이트 차단, DCR, 플리커프리</dd></div><div class="stand" style="grid-column:1/-1"><dt>스탠드</dt><dd>MULTI 스탠드 적용(높낮이조절/피벗/스위블/틸트 지원)</dd></div>':'<div style="grid-column:1/-1"><dt>기타</dt><dd>블루라이트 차단, DCR, 플리커프리, 틸트 지원</dd></div>')+'</dl></article>';
+/* 기린 홈페이지 링크: 홈페이지 업데이트 후 true로 바꾸면 되살아남 */
+const SHOW_SITE_LINK=false;
+if(!SHOW_SITE_LINK)for(const e of document.querySelectorAll('.site-link')){if(e.dataset.hide)e.hidden=true;else{e.removeAttribute('href');e.style.cursor='default'}}
 if(PHOTO.logo)$('logo').innerHTML='<img alt="KIRIN COMPUTER" src="'+PHOTO.logo+'">';
 $('types').addEventListener('click',e=>{const b=e.target.closest('.type');if(!b)return;st.t=b.dataset.k;st.q='';$('q').value='';try{history.replaceState(null,'','#'+st.t)}catch(_){}draw();$('tTitle').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 $('q').addEventListener('input',e=>{st.q=e.target.value;draw()});
