@@ -1,0 +1,40 @@
+name: 나라장터 가격 매일 갱신
+
+on:
+  schedule:
+    - cron: '43 23 * * *'   # 매일 08:43 (한국 시간)
+  workflow_dispatch: {}      # Actions 탭에서 수동 실행
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 가격·품목 확인
+        env:
+          SERVICE_KEY: ${{ secrets.SERVICE_KEY }}
+          SUMMARY_FILE: ${{ runner.temp }}/summary.txt
+        run: |
+          if [ -z "$SERVICE_KEY" ]; then echo "SERVICE_KEY 시크릿이 없습니다"; exit 1; fi
+          python3 -I scripts/update_prices.py | tee "$RUNNER_TEMP/result.json"
+      - name: 바뀐 내용 커밋
+        run: |
+          if git diff --quiet; then echo "변동 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data.json
+          { echo "가격 갱신 $(TZ=Asia/Seoul date +%F)"; echo; cat "$RUNNER_TEMP/summary.txt" 2>/dev/null; } > "$RUNNER_TEMP/msg.txt"
+          git commit -F "$RUNNER_TEMP/msg.txt"
+          git push
+          { echo "## 변경 내용"; cat "$RUNNER_TEMP/summary.txt" 2>/dev/null; } >> "$GITHUB_STEP_SUMMARY"
